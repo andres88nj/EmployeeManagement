@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  employee-sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: employee-sql
+    environment:
+      SA_PASSWORD: "AdminPassw0rd"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssqldata:/var/opt/mssql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $${SA_PASSWORD} -Q 'SELECT1' || exit1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mssqldata:
+    driver: local
